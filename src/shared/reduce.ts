@@ -1,6 +1,8 @@
 // 제타 응답에서 숫자와 ID만 꺼낸다. 대화 원문이 실린 응답은 여기서 끝나고, 꺼낸 값만 밖으로 나간다.
 // 모양이 다르면 던지지 않고 그 항목을 건너뛴다 (제타가 키를 바꿔도 결산 전체가 멈추지 않게).
 
+import { coverUrl } from './zeta-map';
+
 type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
 const timeOf = (value: unknown): number | null => {
@@ -8,7 +10,7 @@ const timeOf = (value: unknown): number | null => {
   return Number.isNaN(ms) ? null : ms;
 };
 
-export type ListedRoom = { roomId: string; plotId: string; plotName: string; lastChatAt: number };
+export type ListedRoom = { roomId: string; plotId: string; plotName: string; imageUrl: string | null; lastChatAt: number };
 export type ListPage = { rooms: ListedRoom[]; nextCursor: string | null };
 
 /**
@@ -27,6 +29,7 @@ export function reduceList(text: string): ListPage {
       roomId: item.id,
       plotId: item.plot.id,
       plotName: typeof item.plot.name === 'string' ? item.plot.name : '',
+      imageUrl: coverUrl(item.plot.imageUrl),
       lastChatAt,
     });
   }

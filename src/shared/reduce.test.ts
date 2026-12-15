@@ -7,7 +7,7 @@ const listed = (id: string, plotId: string, updatedAt: string, extra: object = {
   updatedAt,
   unreadCount: 0,
   lastMessage: { id: 'MESSAGE-1', contents: [{ type: 'TEXT', text: '원문 미리보기' }] },
-  plot: { id: plotId, name: `플롯 ${plotId}`, imageUrl: 'https://example.com/a.png', mode: 'STORY_CHAT' },
+  plot: { id: plotId, name: `플롯 ${plotId}`, imageUrl: 'https://image.zeta-ai.io/plot-cover-image/a.png', mode: 'STORY_CHAT' },
   ...extra,
 });
 
@@ -15,7 +15,7 @@ describe('reduceList', () => {
   it('방마다 ID, 플롯, 마지막 대화 시각만 꺼낸다', () => {
     const text = JSON.stringify({ rooms: [listed('r1', 'p1', '2026-03-01T00:00:00.000Z')], nextCursor: null });
     expect(reduceList(text)).toEqual({
-      rooms: [{ roomId: 'r1', plotId: 'p1', plotName: '플롯 p1', lastChatAt: Date.parse('2026-03-01T00:00:00.000Z') }],
+      rooms: [{ roomId: 'r1', plotId: 'p1', plotName: '플롯 p1', imageUrl: 'https://image.zeta-ai.io/plot-cover-image/a.png?w=360', lastChatAt: Date.parse('2026-03-01T00:00:00.000Z') }],
       nextCursor: null,
     });
   });
@@ -47,6 +47,13 @@ describe('reduceList', () => {
       'not a room',
     ];
     expect(reduceList(JSON.stringify({ rooms, nextCursor: null })).rooms.map((r) => r.roomId)).toEqual(['r1']);
+  });
+
+  it('제타 이미지 서버가 아닌 표지 주소는 버린다', () => {
+    const withImage = (imageUrl: unknown) => listed('r1', 'p1', '2026-03-01T00:00:00.000Z', { plot: { id: 'p1', name: 'n', imageUrl } });
+    for (const bad of ['https://example.com/a.png', 'http://image.zeta-ai.io/a.png', 'https://image.zeta-ai.io.example.com/a.png', 'a.png', null]) {
+      expect(reduceList(JSON.stringify({ rooms: [withImage(bad)], nextCursor: null })).rooms[0].imageUrl).toBeNull();
+    }
   });
 
   it('rooms가 없으면 빈 쪽', () => {

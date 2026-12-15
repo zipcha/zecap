@@ -1,19 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { plotUrl, roomOfUrl } from './zeta-url';
-
-describe('roomOfUrl', () => {
-  it('대화방 주소에서 방 ID를 꺼낸다', () => {
-    expect(roomOfUrl('https://zeta-ai.io/ko/rooms/abc')).toBe('abc');
-    expect(roomOfUrl('https://zeta-ai.io/ko/rooms/abc/')).toBe('abc');
-  });
-
-  it('대화방이 아니면 null', () => {
-    expect(roomOfUrl('https://zeta-ai.io/ko')).toBeNull();
-    expect(roomOfUrl('https://zeta-ai.io/ko/rooms/abc/messages')).toBeNull();
-    expect(roomOfUrl('https://example.com/ko/rooms/abc')).toBeNull();
-    expect(roomOfUrl(undefined)).toBeNull();
-  });
-});
+import { plotUrl } from './zeta-url';
 
 describe('plotUrl', () => {
   it('플롯 프로필 주소를 만든다', () => {

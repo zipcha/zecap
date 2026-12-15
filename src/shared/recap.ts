@@ -6,6 +6,8 @@ export const UNKNOWN_PLOT = '이름 없는 플롯';
 export const TAG_PLOTS = 30;
 const TOP_PLOTS = 3;
 const TOP_TAGS = 5;
+/** 첫 카드에 늘어놓을 표지 수 */
+export const COVER_PLOTS = 12;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** 어느 해의 결산인가. 1월에 열면 막 끝난 해를 돌아본다 */
@@ -37,7 +39,7 @@ export function plotTotals(snapshot: Snapshot): PlotTotal[] {
     }
   }
   return [...total]
-    .map(([plotId, { turns, roomId }]) => ({ plotId, name: snapshot.plots[plotId]?.name || UNKNOWN_PLOT, turns, roomId }))
+    .map(([plotId, { turns, roomId }]) => ({ plotId, name: snapshot.plots[plotId]?.name || UNKNOWN_PLOT, imageUrl: snapshot.plots[plotId]?.imageUrl ?? null, turns, roomId }))
     .sort((a, b) => b.turns - a.turns || byName(a.name, b.name));
 }
 
@@ -66,12 +68,14 @@ export function tagShare(snapshot: Snapshot, n = TOP_TAGS): { items: { tag: stri
   return { items, basis: tagged.length };
 }
 
+const refOf = ({ plotId, name, imageUrl }: PlotRef): PlotRef => ({ plotId, name, imageUrl });
+
 /** 그 카드에서 "돌아가기"로 갈 수 있는 플롯들 */
 export function plotsOf(card: Card): PlotRef[] {
   switch (card.kind) {
     case 'top-plots':
     case 'next-year':
-      return card.items.map(({ plotId, name }) => ({ plotId, name }));
+      return card.items.map(refOf);
     default:
       return [];
   }
@@ -81,18 +85,18 @@ export function buildRecap(snapshot: Snapshot): Recap {
   const { year } = snapshot;
   const past = snapshot.collectedAt >= yearRange(year).to;
   const totals = plotTotals(snapshot);
-  if (totals.length === 0) return { year, past, cards: [{ kind: 'empty' }] };
+  if (totals.length === 0) return { year, past, hero: null, cards: [{ kind: 'empty' }] };
 
-  const top = totals.slice(0, TOP_PLOTS).map(({ plotId, name, turns }) => ({ plotId, name, turns }));
+  const top = totals.slice(0, TOP_PLOTS).map((plot) => ({ ...refOf(plot), turns: plot.turns }));
   const turns = totals.reduce((sum, plot) => sum + plot.turns, 0);
   const tags = tagShare(snapshot);
 
   const cards: Card[] = [
-    { kind: 'plot-count', plots: totals.length },
+    { kind: 'plot-count', plots: totals.length, covers: totals.slice(0, COVER_PLOTS).map(refOf) },
     { kind: 'top-plots', items: top },
     { kind: 'total-turns', turns, perDay: turnsPerDay(turns, year, snapshot.collectedAt) },
   ];
   if (tags.items.length > 0) cards.push({ kind: 'tags', ...tags });
-  cards.push({ kind: 'next-year', items: top.map(({ plotId, name }) => ({ plotId, name })) });
-  return { year, past, cards };
+  cards.push({ kind: 'next-year', items: top.map(refOf) });
+  return { year, past, hero: refOf(totals[0]), cards };
 }

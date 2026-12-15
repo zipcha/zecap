@@ -7,7 +7,7 @@ import { collect, CollectError, ROOM_GAP_MS, type Deps, type Progress } from './
 const at = (y: number, m: number, d: number) => new Date(y, m - 1, d).getTime();
 const NOW = at(2026, 12, 15);
 
-const listed = (n: number, lastChatAt: number): ListedRoom => ({ roomId: `r${n}`, plotId: `p${n}`, plotName: `플롯 ${n}`, lastChatAt });
+const listed = (n: number, lastChatAt: number): ListedRoom => ({ roomId: `r${n}`, plotId: `p${n}`, plotName: `플롯 ${n}`, imageUrl: null, lastChatAt });
 
 /** 가짜 제타. 목록 쪽들과 방별 메시지 쪽들을 받아, 물어본 것을 기록하며 대답한다 */
 function fakeZeta(lists: ListPage[], counts: Record<string, CountPage[]>, tags: Record<string, string[]> = {}) {
@@ -79,7 +79,7 @@ describe('collect', () => {
       ['r2', 7],
       ['r3', 0],
     ]);
-    expect(snapshot.plots.p1).toEqual({ plotId: 'p1', name: '플롯 1', tags: ['일상'] });
+    expect(snapshot.plots.p1).toEqual({ plotId: 'p1', name: '플롯 1', imageUrl: null, tags: ['일상'] });
     expect(snapshot.plots.p2.tags).toEqual(['판타지']);
     // 한 번도 말을 걸지 않은 플롯은 태그를 받지 않는다
     expect(snapshot.plots.p3.tags).toBeNull();
@@ -205,8 +205,25 @@ describe('collect', () => {
     expect(snapshot.skipped).toBe(1);
     expect(d.waits).toEqual([]); // 다시 물어도 같으므로 기다리지 않는다
     expect(d.progress).toContainEqual({ step: 'count', done: 3, total: 3 });
-    // 다음에 모을 때도 그 방을 다시 묻지 않는다
-    expect(d.cache.counts.r2).toEqual({ year: 2026, lastChatAt: at(2026, 4, 1), turns: null });
+
+    // 다음에 모을 때는 못 센 방만 다시 묻는다
+    const before = zeta.asked.filter((a) => a.type === 'zyr:count').length;
+    const again = await collect(deps(zeta.send, d.cache).value);
+    expect(zeta.asked.filter((a) => a.type === 'zyr:count').slice(before)).toMatchObject([{ roomId: 'r2' }]);
+    expect(again.skipped).toBe(0);
+  });
+
+  it('403은 방이 없는 것이 아니라 막힌 것이므로, 건너뛰지 않고 멈춘다', async () => {
+    const rooms = Array.from({ length: 6 }, (_, i) => listed(i + 1, at(2026, 5, 1)));
+    const zeta = fakeZeta([{ rooms, nextCursor: null }], { r1: [{ turns: 4, oldest: null, nextCursor: null }] });
+    const blocked = (async (ask: Ask) => {
+      if (ask.type === 'zyr:count' && ask.roomId !== 'r1') return { ok: false, reason: 'http', status: 403 };
+      return zeta.send(ask);
+    }) as Send;
+    const d = deps(blocked);
+    await expect(collect(d.value)).rejects.toMatchObject({ reason: 'refused' });
+    // 센 것만 남고, 막힌 방은 "세지 못한 방"으로도 저장되지 않는다
+    expect(Object.keys(d.saved.at(-1)!.counts)).toEqual(['r1']);
   });
 
   it('목록 자체를 못 받으면 건너뛰지 않고 알린다', async () => {

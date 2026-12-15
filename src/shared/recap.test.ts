@@ -12,7 +12,7 @@ const snapshot = (rooms: RoomStat[], tags: Record<string, string[]> = {}): Snaps
   skipped: 0,
   rooms,
   plots: Object.fromEntries(
-    ['a', 'b', 'c', 'd'].map((id) => [id, { plotId: id, name: `플롯 ${id.toUpperCase()}`, tags: tags[id] ?? null }]),
+    ['a', 'b', 'c', 'd'].map((id) => [id, { plotId: id, name: `플롯 ${id.toUpperCase()}`, imageUrl: `https://image.zeta-ai.io/${id}`, tags: tags[id] ?? null }]),
   ),
 });
 
@@ -115,14 +115,15 @@ describe('buildRecap', () => {
     const recap = buildRecap(snap);
     expect(recap.year).toBe(2026);
     expect(recap.cards.map((card) => card.kind)).toEqual(['plot-count', 'top-plots', 'total-turns', 'tags', 'next-year']);
-    expect(recap.cards[0]).toEqual({ kind: 'plot-count', plots: 2 });
+    expect(recap.cards[0]).toMatchObject({ kind: 'plot-count', plots: 2, covers: [{ plotId: 'a' }, { plotId: 'b' }] });
+    expect(recap.hero?.plotId).toBe('a');
     expect(recap.cards[2]).toMatchObject({ kind: 'total-turns', turns: 80 });
     expect(recap.cards[3]).toMatchObject({ kind: 'tags', basis: 1 });
     expect(recap.cards[4]).toEqual({
       kind: 'next-year',
       items: [
-        { plotId: 'a', name: '플롯 A' },
-        { plotId: 'b', name: '플롯 B' },
+        { plotId: 'a', name: '플롯 A', imageUrl: 'https://image.zeta-ai.io/a' },
+        { plotId: 'b', name: '플롯 B', imageUrl: 'https://image.zeta-ai.io/b' },
       ],
     });
   });
@@ -131,6 +132,12 @@ describe('buildRecap', () => {
     const snap = snapshot([room('r1', 'a', 50)]);
     expect(buildRecap(snap).past).toBe(false);
     expect(buildRecap({ ...snap, collectedAt: at(2027, 1, 3) }).past).toBe(true);
+  });
+
+  it('표지 없이 모은 옛 기록(0.1.0)도 카드가 된다', () => {
+    const snap = snapshot([room('r1', 'a', 50)]);
+    delete snap.plots.a.imageUrl;
+    expect(buildRecap(snap).hero).toEqual({ plotId: 'a', name: '플롯 A', imageUrl: null });
   });
 
   it('태그가 하나도 없으면 태그 카드를 뺀다', () => {

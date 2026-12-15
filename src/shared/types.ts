@@ -13,6 +13,8 @@ export type RoomStat = {
 export type PlotInfo = {
   plotId: string;
   name: string;
+  /** 표지 주소. 0.1.0에서 모은 기록에는 없다 */
+  imageUrl?: string | null;
   /** 제작자가 붙인 해시태그('#'은 뗀 글자). 많이 대화한 플롯만 받아 오므로 나머지는 null */
   tags: string[] | null;
 };
@@ -32,11 +34,11 @@ export type Cache = {
   tags: Record<string, string[]>;
 };
 
-export type PlotRef = { plotId: string; name: string };
+export type PlotRef = { plotId: string; name: string; imageUrl: string | null };
 
 export type Card =
   | { kind: 'empty' }
-  | { kind: 'plot-count'; plots: number }
+  | { kind: 'plot-count'; plots: number; covers: PlotRef[] }
   | { kind: 'top-plots'; items: (PlotRef & { turns: number })[] }
   | { kind: 'total-turns'; turns: number; perDay: number }
   | { kind: 'tags'; items: { tag: string; plots: number; share: number }[]; basis: number }
@@ -46,5 +48,7 @@ export type Recap = {
   year: number;
   /** 그 해가 끝난 뒤에 모았는가. "올해" 대신 "2026년"이라고 말해야 한다 */
   past: boolean;
+  /** 카드 배경에 깔 플롯 (1위). 기록이 없으면 null */
+  hero: PlotRef | null;
   cards: Card[];
 };

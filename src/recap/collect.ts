@@ -26,9 +26,12 @@ export class CollectError extends Error {
   }
 }
 
-/** 제타가 그 방 하나를 내주지 않는다 (404 등). 다시 물어도 같으므로 그 방만 건너뛴다 */
+/**
+ * 그 방이 없다 (404, 410). 다시 물어도 같으므로 그 방만 건너뛴다.
+ * 403은 넣지 않는다: 요청이 통째로 막힌 것일 수 있어서, 건너뛰면 남은 방이 전부 0턴으로 남는다.
+ */
 class Gone extends Error {}
-const isGone = (status: number | undefined) => status !== undefined && status >= 400 && status < 500 && ![401, 408, 429].includes(status);
+const isGone = (status: number | undefined) => status === 404 || status === 410;
 
 export type Deps = {
   send: Send;
@@ -120,10 +123,10 @@ export async function collect(deps: Deps): Promise<Snapshot> {
 
   const rooms = await listRooms(deps, from);
 
-  // 마지막 대화 시각이 그대로인 방은 지난번에 센 값을 쓴다
+  // 마지막 대화 시각이 그대로인 방은 지난번에 센 값을 쓴다. 못 센 방(null)은 다시 물어본다
   const fresh = (room: ListedRoom) => {
     const kept = cache.counts[room.roomId];
-    return kept !== undefined && kept.year === year && kept.lastChatAt === room.lastChatAt;
+    return kept !== undefined && kept.turns !== null && kept.year === year && kept.lastChatAt === room.lastChatAt;
   };
   for (const roomId of Object.keys(cache.counts)) if (cache.counts[roomId].year !== year) delete cache.counts[roomId];
 
@@ -148,7 +151,7 @@ export async function collect(deps: Deps): Promise<Snapshot> {
     plots: {},
     skipped: rooms.filter((room) => cache.counts[room.roomId].turns === null).length,
   };
-  for (const room of rooms) snapshot.plots[room.plotId] = { plotId: room.plotId, name: room.plotName, tags: null };
+  for (const room of rooms) snapshot.plots[room.plotId] = { plotId: room.plotId, name: room.plotName, imageUrl: room.imageUrl, tags: null };
 
   const top = plotTotals(snapshot).slice(0, TAG_PLOTS);
   let tagged = top.filter((plot) => cache.tags[plot.plotId]).length;

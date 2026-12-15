@@ -5,6 +5,20 @@ export const ZETA_HOME = 'https://zeta-ai.io/ko';
 export const ZETA_TABS = 'https://zeta-ai.io/*';
 export const API_ORIGIN = 'https://api.zeta-ai.io';
 
+/** 플롯 표지가 있는 서버. 누구나 읽을 수 있게 열려 있어(CORS) 캔버스에 그리고 PNG로 저장할 수 있다 */
+const IMAGE_HOST = 'image.zeta-ai.io';
+/** 카드에서 표지는 넓어도 320px쯤이다. 720으로 받으면 하나에 1.7MB인 것도 있다 */
+const COVER_WIDTH = 360;
+
+/** 제타 이미지 서버의 주소일 때만, 카드에 맞는 크기로 줄인 주소를 돌려준다 */
+export function coverUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string' || !URL.canParse(raw)) return null;
+  const url = new URL(raw);
+  if (url.protocol !== 'https:' || url.hostname !== IMAGE_HOST) return null;
+  url.searchParams.set('w', String(COVER_WIDTH));
+  return url.href;
+}
+
 /** 로그인 토큰이 든 쿠키. 제타 페이지도 이 값을 Authorization 헤더로 보낸다 */
 export const TOKEN_COOKIE = 'TOKEN';
 

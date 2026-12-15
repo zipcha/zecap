@@ -3,10 +3,11 @@
 // 사용: node tools/check-recap.mjs <chrome.exe 경로> "http://127.0.0.1:4173/recap.html?demo=1" <결과 폴더>
 // 결과 폴더는 저장소 밖에 둔다 (크롬 프로필과 PNG가 생긴다).
 import { spawn } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-const [chromePath, url, outdir] = process.argv.slice(2);
+// 네 번째 값으로 .js 파일을 주면 페이지보다 먼저 실행한다 (가짜 chrome.storage를 넣어 실제 기록처럼 볼 때).
+const [chromePath, url, outdir, initScript] = process.argv.slice(2);
 const port = 9333;
 await mkdir(outdir, { recursive: true });
 
@@ -73,13 +74,14 @@ try {
       prevDisabled: document.getElementById('prev').disabled,
       nextDisabled: document.getElementById('next').disabled,
       links: [...document.querySelectorAll('#links a')].map((a) => a.textContent + ' -> ' + a.href + ' [' + a.target + ',' + a.rel + ']'),
-      demo: !document.getElementById('demo').hidden,
+      shown: ['demo', 'mine', 'again', 'no-covers'].filter((id) => !document.getElementById(id).hidden).join(),
     }))()`);
 
   await send('Runtime.enable');
   await send('Page.enable');
+  if (initScript) await send('Page.addScriptToEvaluateOnNewDocument', { source: await readFile(initScript, 'utf8') });
   await send('Page.navigate', { url });
-  await sleep(1200);
+  await sleep(initScript ? 4000 : 1200); // 실제 표지를 받을 시간
 
   const count = await evaluate(`document.querySelectorAll('#progress span').length`);
   console.log('cards:', count);

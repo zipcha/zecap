@@ -3,6 +3,7 @@ import { buildRecap, plotsOf, recapYear } from '../shared/recap';
 import type { Cache, Recap, Snapshot } from '../shared/types';
 import { plotUrl } from '../shared/zeta-url';
 import { collect, CollectError, type Progress } from './collect';
+import { coverLoader } from './covers';
 import { demoSnapshot } from './demo';
 import { drawCard } from './draw';
 import { fileName, savePng } from './save';
@@ -13,7 +14,8 @@ const WHEEL_GAP_MS = 450;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 // 확장 밖(로컬 서버)에서 열면 chrome.storage가 없다. 그때는 예시 데이터로 그린다
-const isDemo = new URLSearchParams(location.search).has('demo') || typeof chrome === 'undefined' || !chrome.storage;
+const inExtension = typeof chrome !== 'undefined' && !!chrome.storage;
+const isDemo = new URLSearchParams(location.search).has('demo') || !inExtension;
 
 const PROBLEMS: Record<CollectError['reason'], string> = {
   auth: '제타에 로그인되어 있지 않아요. 제타에 로그인한 뒤 다시 눌러 주세요.',
@@ -83,12 +85,15 @@ function showCards(recap: Recap) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let index = 0;
 
+  // 표지는 늦게 도착한다. 도착할 때마다 지금 카드를 다시 그린다
+  const coverOf = coverLoader(() => drawCard(ctx, recap, index, coverOf));
+
   progress.replaceChildren(...recap.cards.map(() => document.createElement('span')));
 
   const show = (to: number) => {
     const moved = to !== index;
     index = Math.min(Math.max(to, 0), recap.cards.length - 1);
-    drawCard(ctx, recap, index);
+    drawCard(ctx, recap, index, coverOf);
     if (moved && !calm) {
       canvas.animate([{ opacity: 0.2, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' });
     }
@@ -164,6 +169,9 @@ async function main() {
   await document.fonts.ready;
   $('demo').hidden = !isDemo;
   $('again').hidden = isDemo;
+  $('mine').hidden = !(isDemo && inExtension);
+  // 0.1.0에서 모은 기록에는 표지 주소가 없다
+  $('no-covers').hidden = isDemo || Object.values(snapshot.plots).some((plot) => plot.imageUrl !== undefined);
   if (snapshot.skipped > 0) {
     $('skipped').textContent = `방 ${snapshot.skipped.toLocaleString('ko-KR')}개는 제타가 메시지를 내주지 않아 세지 못했어요.`;
     $('skipped').hidden = false;
