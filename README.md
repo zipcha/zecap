@@ -117,4 +117,4 @@ node tools/serve.mjs dist 4173
 | `src/recap/index.ts` | 결산 화면 |
 | `tools/` | 화면 확인용 서버와 스크립트, 실제 제타에서 표본만 모아 보는 도구 |
 
-왜 이렇게 만들었는지는 [docs/decisions.md](docs/decisions.md)에, 제타 구조를 확인한 기록은 [docs/spike.md](docs/spike.md)에 있습니다.
+왜 이렇게 만들었는지는 [docs/decisions.md](docs/decisions.md)에, 제타 구조를 확인한 기록은 [docs/spike.md](docs/spike.md)에, AI가 쓴 코드를 이해했는지 확인하는 기록은 [docs/zstack.md](docs/zstack.md)에 있습니다.
