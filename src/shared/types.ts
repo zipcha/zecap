@@ -41,10 +41,11 @@ export type Title = { name: string; reason: string };
 
 export type Card =
   | { kind: 'empty' }
-  | { kind: 'plot-count'; plots: number; covers: PlotRef[] }
+  | { kind: 'plot-count'; plots: number; covers: PlotRef[]; title: string }
   | { kind: 'top-plots'; items: (PlotRef & { turns: number })[] }
-  | { kind: 'total-turns'; turns: number; perDay: number }
-  | { kind: 'tags'; items: { tag: string; plots: number; share: number }[]; basis: number }
+  | { kind: 'total-turns'; turns: number; perDay: number; longest: PlotRef & { turns: number }; title: string }
+  | { kind: 'tags'; items: { tag: string; plots: number; share: number }[]; basis: number; title: string }
+  | { kind: 'pick'; items: PlotRef[] }
   | { kind: 'summary'; plots: number; turns: number; covers: PlotRef[]; tags: string[]; title: Title }
   | { kind: 'next-year'; items: PlotRef[] };
 
@@ -54,5 +55,7 @@ export type Recap = {
   past: boolean;
   /** 카드 배경에 깔 플롯 (1위). 기록이 없으면 null */
   hero: PlotRef | null;
+  /** 모을 수 있는 칭호 수. 태그가 없으면 2 */
+  titles: 2 | 3;
   cards: Card[];
 };

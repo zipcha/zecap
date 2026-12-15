@@ -80,14 +80,23 @@ try {
   await send('Runtime.enable');
   await send('Page.enable');
   if (initScript) await send('Page.addScriptToEvaluateOnNewDocument', { source: await readFile(initScript, 'utf8') });
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await send('Page.navigate', { url });
   await sleep(initScript ? 4000 : 1200); // 실제 표지를 받을 시간
 
   const count = await evaluate(`document.querySelectorAll('#progress span').length`);
-  console.log('cards:', count);
+  console.log('cards:', count, '| intro:', await evaluate(`document.getElementById('card').getAttribute('aria-label')`));
+  await key('ArrowRight'); // 시작 화면 → 1번 카드
 
   for (let i = 0; i < count; i++) {
+    if (/뒷면|질문/.test((await state()).label)) {
+      console.log(`card ${i + 1}: ${(await state()).label}, 공유 버튼 숨김 ${await evaluate(`document.getElementById('share').hidden`)}`);
+      await key('ArrowRight');
+    }
     console.log(`card ${i + 1}:`, JSON.stringify(await state()));
+    // 고르기 카드에서는 세 번째를 골라 본다
+    const picked = await evaluate(`(() => { const b = document.querySelectorAll('#picks button'); b[2]?.click(); return b.length && [...document.querySelectorAll('#picks button')].map((x) => x.getAttribute('aria-pressed')).join(); })()`);
+    if (picked) console.log('  고르기:', picked);
     const dataUrl = await evaluate(`document.getElementById('card').toDataURL('image/png')`);
     await writeFile(join(outdir, `card-${i + 1}.png`), Buffer.from(dataUrl.split(',')[1], 'base64'));
     if (i === 1) {

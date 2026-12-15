@@ -6,6 +6,7 @@ const recap: Recap = {
   year: 2026,
   past: false,
   hero: null,
+  titles: 2,
   cards: [
     { kind: 'top-plots', items: [{ plotId: 'a', name: '남에게 보이기 싫은 이름', imageUrl: null, turns: 900 }] },
     { kind: 'summary', plots: 1074, turns: 4514, covers: [], tags: [], title: { name: '이야기 수집가', reason: '' } },

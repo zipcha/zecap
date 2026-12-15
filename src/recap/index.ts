@@ -1,15 +1,11 @@
 // 결산 화면: 기록이 없으면 모으고, 있으면 카드를 만들어 한 장씩 넘겨 보여 준다.
-import { buildRecap, plotsOf, recapYear } from '../shared/recap';
-import type { Cache, Recap, Snapshot } from '../shared/types';
-import { plotUrl } from '../shared/zeta-url';
+import { buildRecap, recapYear } from '../shared/recap';
+import type { Cache, Snapshot } from '../shared/types';
 import { collect, CollectError, type Progress } from './collect';
-import { coverLoader } from './covers';
 import { demoSnapshot } from './demo';
-import { drawCard } from './draw';
-import { canSend, fileName, savePng, saveForStory, sendToApp, shareToX } from './save';
+import { drawNight } from './night';
+import { showCards } from './show';
 import { connectZeta } from './tabs';
-
-const WHEEL_GAP_MS = 450;
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -75,92 +71,18 @@ async function gather(year: number) {
   }
 }
 
-function showCards(recap: Recap) {
-  const canvas = $<HTMLCanvasElement>('card');
+/** 시작 화면 위의 모닥불 풍경. 기록을 모으는 동안 심심하지 않게 계속 움직인다 */
+function lightHearth() {
+  const canvas = $<HTMLCanvasElement>('hearth');
   const ctx = canvas.getContext('2d')!;
-  const prev = $<HTMLButtonElement>('prev');
-  const next = $<HTMLButtonElement>('next');
-  const links = $('links');
-  const progress = $('progress');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let index = 0;
-
-  // 표지는 늦게 도착한다. 도착할 때마다 지금 카드를 다시 그린다
-  const coverOf = coverLoader(() => drawCard(ctx, recap, index, coverOf));
-
-  progress.replaceChildren(...recap.cards.map(() => document.createElement('span')));
-
-  const show = (to: number) => {
-    const moved = to !== index;
-    if (moved) $('shared').textContent = '';
-    index = Math.min(Math.max(to, 0), recap.cards.length - 1);
-    drawCard(ctx, recap, index, coverOf);
-    if (moved && !calm) {
-      canvas.animate([{ opacity: 0.2, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' });
-    }
-
-    [...progress.children].forEach((bar, i) => bar.classList.toggle('on', i <= index));
-    prev.disabled = index === 0;
-    next.disabled = index === recap.cards.length - 1;
-    canvas.setAttribute('aria-label', `결산 카드 ${index + 1} / ${recap.cards.length}`);
-
-    links.replaceChildren(
-      ...plotsOf(recap.cards[index]).map((plot) => {
-        const link = document.createElement('a');
-        link.className = 'action';
-        link.href = plotUrl(plot.plotId);
-        link.target = '_blank';
-        link.rel = 'noopener';
-        const label = document.createElement('small');
-        label.textContent = '이 플롯으로 돌아가기';
-        link.append(label, plot.name);
-        return link;
-      }),
-    );
-  };
-
-  prev.addEventListener('click', () => show(index - 1));
-  next.addEventListener('click', () => show(index + 1));
-
-  addEventListener('keydown', (event) => {
-    if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(event.key)) show(index + 1);
-    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) show(index - 1);
-    else return;
-    event.preventDefault();
-  });
-
-  let lastWheel = 0;
-  $('stage').addEventListener(
-    'wheel',
-    (event) => {
-      event.preventDefault();
-      if (event.timeStamp - lastWheel < WHEEL_GAP_MS) return;
-      lastWheel = event.timeStamp;
-      show(index + (event.deltaY > 0 ? 1 : -1));
-    },
-    { passive: false },
-  );
-
-  // 공유는 어느 카드에서나 된다. 지금 보이는 카드가 나간다
-  const share = (id: string, work: (name: string) => Promise<string>) =>
-    $(id).addEventListener('click', () => {
-      work(fileName(recap.year, index)).then(
-        (guide) => ($('shared').textContent = guide),
-        () => ($('shared').textContent = '이미지를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'),
-      );
-    });
-  share('save', (name) => savePng(canvas, name).then(() => ''));
-  share('to-story', (name) => saveForStory(canvas, name));
-  share('to-x', (name) => shareToX(canvas, recap, name));
-  share('to-app', (name) => sendToApp(canvas, name));
-  $('to-app').hidden = !canSend();
-
-  $('viewer').hidden = false;
-  $('side').hidden = false;
-  show(0);
+  let tick = 40;
+  const paint = () => drawNight(ctx, canvas.width, canvas.height, tick++, { x: 108, y: 8 });
+  paint();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => $('start').hidden || paint(), 120);
 }
 
 async function main() {
+  lightHearth();
   const year = recapYear(new Date());
   $('gather').addEventListener('click', () => void gather(year));
   $('again').addEventListener('click', () => {
@@ -189,7 +111,12 @@ async function main() {
     $('skipped').textContent = `방 ${snapshot.skipped.toLocaleString('ko-KR')}개는 제타가 메시지를 내주지 않아 세지 못했어요.`;
     $('skipped').hidden = false;
   }
-  showCards(buildRecap(snapshot));
+
+  // 고른 플롯은 해마다 따로 기억한다. 예시 화면에서 고른 것은 저장하지 않는다
+  const saved = isDemo ? null : ((await chrome.storage.local.get('pick')).pick as { year: number; plotId: string } | undefined);
+  showCards(buildRecap(snapshot), saved?.year === year ? saved.plotId : null, (plotId) => {
+    if (!isDemo) void chrome.storage.local.set({ pick: { year, plotId } });
+  });
 }
 
 void main();
