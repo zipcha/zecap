@@ -90,18 +90,21 @@ try {
   const skip = await evaluate(`(async () => {
     const next = document.getElementById('next');
     const label = () => document.getElementById('card').getAttribute('aria-label');
-    const links = () => document.querySelectorAll('#links a').length;
+    const links = () => document.querySelectorAll('#picks a').length;
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const steps = [];
     next.click(); await wait(100); next.click(); await wait(50); next.click(); await wait(50); next.click(); await wait(300);
-    steps.push(['2번 공개 중', label(), '링크 ' + links()]);
     next.click(); await wait(50);
-    steps.push(['한 번 더', label(), '링크 ' + links()]);
     const frames = [];
     next.click();
     for (let last = performance.now(), i = 0; i < 90; i++) { await new Promise(requestAnimationFrame); const now = performance.now(); frames.push(now - last); last = now; }
     frames.sort((a, b) => a - b);
     steps.push(['3번 공개 중 화면 간격(ms)', '중간 ' + frames[45].toFixed(1), '느린 5% ' + frames[85].toFixed(1)]);
+    // 마지막 카드의 링크는 다 공개된 뒤에 나온다
+    for (let i = 0; i < 30 && !label().endsWith('7 / 7'); i++) { next.click(); await wait(100); }
+    steps.push(['마지막 카드 공개 중', label(), '링크 ' + links()]);
+    next.click(); await wait(50);
+    steps.push(['한 번 더', label(), '링크 ' + links()]);
     return steps;
   })()`);
   for (const step of skip) console.log(step.join(' | '));

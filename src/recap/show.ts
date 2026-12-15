@@ -1,10 +1,10 @@
 // 카드를 넘기는 순서: 시작 화면 → 1번은 질문 먼저 → 카드마다 조금씩 공개 → 올해의 플롯 고르기 → 요약 카드는 뒷면에서 뒤집기.
 // 한 번 본 카드로 돌아오면 공개를 되풀이하지 않는다. 움직임을 줄이도록 설정한 사람에게는 처음부터 다 보여 준다.
 import { pickFirst, plotsOf } from '../shared/recap';
-import type { Recap } from '../shared/types';
+import type { PlotRef, Recap } from '../shared/types';
 import { plotUrl } from '../shared/zeta-url';
 import { coverLoader } from './covers';
-import { DONE, drawBack, drawCard, drawIntro, drawQuestion, pickArea, revealMs } from './draw';
+import { DONE, drawBack, drawCard, drawIntro, drawQuestion, revealMs, rowArea } from './draw';
 import { canSend, fileName, savePng, saveForStory, sendToApp, shareToX } from './save';
 import { HEIGHT, WIDTH } from './stage';
 
@@ -15,6 +15,19 @@ const FLIP_MS = 260;
 const INTRO = -1;
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+function linkTo(plot: PlotRef): HTMLAnchorElement {
+  const link = document.createElement('a');
+  link.href = plotUrl(plot.plotId);
+  link.target = '_blank';
+  link.rel = 'noopener';
+  return link;
+}
+
+/** 카드에 그려진 i번째 줄 위에 누를 곳을 겹쳐 놓는다 */
+function place(element: HTMLElement, kind: 'pick' | 'next-year', i: number) {
+  for (const [side, ratio] of Object.entries(rowArea(kind, i))) element.style.setProperty(side, `${ratio * 100}%`);
+}
 
 /** pick = 전에 고른 올해의 플롯. 새로 고르면 onPick으로 알려 준다 */
 export function showCards(recap: Recap, pick: string | null, onPick: (plotId: string) => void) {
@@ -85,13 +98,11 @@ export function showCards(recap: Recap, pick: string | null, onPick: (plotId: st
     canvas.setAttribute('aria-label', label);
 
     // 카드보다 먼저 플롯 이름을 보여 주면 재미가 없다
+    const plots = card && shown ? pickFirst(plotsOf(card), pick) : [];
     $('links').replaceChildren(
-      ...(card && shown ? pickFirst(plotsOf(card), pick).slice(0, card.kind === 'summary' ? 1 : 3) : []).map((plot) => {
-        const link = document.createElement('a');
+      ...(card?.kind === 'summary' ? plots.slice(0, 1) : []).map((plot) => {
+        const link = linkTo(plot);
         link.className = 'action';
-        link.href = plotUrl(plot.plotId);
-        link.target = '_blank';
-        link.rel = 'noopener';
         const small = document.createElement('small');
         small.textContent = '이 플롯으로 돌아가기';
         link.append(small, plot.name);
@@ -99,7 +110,22 @@ export function showCards(recap: Recap, pick: string | null, onPick: (plotId: st
       }),
     );
     $('share').hidden = index === INTRO || !!lock();
+    // 옆의 버튼들은 뒤집은 요약 카드에서만 보인다. 그 밖에는 카드만 가운데에 있다.
+    // 빈 결산은 카드가 한 장뿐이라, 다시 모을 수 있게 그대로 둔다. 다시 모으는 중(viewer가 숨음)에는 꺼내지 않는다
+    $('side').hidden = $('viewer').hidden || !!lock() || !(card?.kind === 'summary' || card?.kind === 'empty');
 
+    // 마지막 카드에서는 카드 위의 세 줄이 그 플롯으로 가는 링크가 된다
+    if (card?.kind === 'next-year') {
+      $('picks').replaceChildren(
+        ...plots.map((plot, i) => {
+          const link = linkTo(plot);
+          link.setAttribute('aria-label', `이 플롯으로 돌아가기: ${plot.name}`);
+          place(link, 'next-year', i);
+          return link;
+        }),
+      );
+      return;
+    }
     // 고르기 카드에서는 카드 위의 세 줄이 버튼이 된다
     $('picks').replaceChildren(
       ...(card?.kind === 'pick' ? card.items : []).map((plot, i) => {
@@ -107,7 +133,7 @@ export function showCards(recap: Recap, pick: string | null, onPick: (plotId: st
         button.type = 'button';
         button.setAttribute('aria-label', `올해의 플롯으로 고르기: ${plot.name}`);
         button.setAttribute('aria-pressed', String(plot.plotId === pick));
-        for (const [side, ratio] of Object.entries(pickArea(i))) button.style.setProperty(side, `${ratio * 100}%`);
+        place(button, 'pick', i);
         button.addEventListener('click', () => {
           pick = plot.plotId;
           onPick(plot.plotId);
@@ -175,7 +201,7 @@ export function showCards(recap: Recap, pick: string | null, onPick: (plotId: st
     { passive: false },
   );
 
-  // 공유는 어느 카드에서나 된다. 화면의 움직임과 상관없이 다 채워진 카드를 따로 그려서 내보낸다
+  // 화면의 움직임과 상관없이 다 채워진 카드를 따로 그려서 내보낸다
   const finished = () => {
     const copy = document.createElement('canvas');
     copy.width = WIDTH;
@@ -198,7 +224,6 @@ export function showCards(recap: Recap, pick: string | null, onPick: (plotId: st
 
   progress.replaceChildren(...recap.cards.map(() => document.createElement('span')));
   $('viewer').hidden = false;
-  $('side').hidden = false;
   open();
   if (!calm) requestAnimationFrame(loop);
 }

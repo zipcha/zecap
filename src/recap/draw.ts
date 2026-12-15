@@ -397,12 +397,11 @@ function draw(ctx: Ctx, card: Card, recap: Recap, when: string, coverOf: CoverOf
     }
 
     case 'next-year': {
-      const y = title(ctx, recap.past ? '올해도 이어 갈 이야기' : '내년에도 이어 갈 이야기');
-      pixelText(ctx, 'CONTINUE?', PAD, y + 30, 16, SAVE);
-      const top = y + 30 + GLYPH_ROWS * 16 + 56;
-      const [h, gap] = [336, 32];
+      title(ctx, recap.past ? '올해도 이어 갈 이야기' : '내년에도 이어 갈 이야기');
+      pixelText(ctx, 'CONTINUE?', PAD, nextRowY(0) - 56 - GLYPH_ROWS * 16, 16, SAVE);
+      const h = NEXT_H;
       pickFirst(card.items, pick).forEach((item, i) => {
-        const rowY = top + i * (h + gap);
+        const rowY = nextRowY(i);
         const first = i === 0;
         // 창문에 불이 켜지듯 한 줄씩 밝아진다. 고른 줄만 밝은 패널로 띄운다
         const light = part(t, 500 + i * 450, 500);
@@ -418,9 +417,10 @@ function draw(ctx: Ctx, card: Card, recap: Recap, when: string, coverOf: CoverOf
           paragraph(ctx, item.name, x, rowY + (h - lines * 62) / 2 + 4, width, { size: 50, weight: 700, maxLines: 3, lineHeight: 1.24, color: first ? WHITE : SOFT }),
         );
       });
-      faded(ctx, part(t, 1700, 400), () =>
-        paragraph(ctx, '결산은 여기까지, 이야기는 계속. 따뜻한 연말 보내요', PAD, top + card.items.length * (h + gap) + 6, INNER, { size: 38, color: SOFT }),
-      );
+      faded(ctx, part(t, 1700, 400), () => {
+        const below = paragraph(ctx, '결산은 여기까지, 이야기는 계속. 따뜻한 연말 보내요', PAD, nextRowY(card.items.length) + 6, INNER, { size: 38, color: SOFT });
+        if (live) line(ctx, '이야기를 누르면 그 플롯으로 돌아가요', WIDTH / 2, below + 34, { size: 42, weight: 700, color: SAVE, align: 'center' });
+      });
       break;
     }
 
@@ -437,10 +437,13 @@ function draw(ctx: Ctx, card: Card, recap: Recap, when: string, coverOf: CoverOf
 
 const PICK_H = 350;
 const pickRowY = (i: number) => 420 + i * (PICK_H + 34);
+const NEXT_H = 336;
+const nextRowY = (i: number) => 504 + i * (NEXT_H + 32);
 
-/** 고르기 카드에서 i번째 줄이 있는 자리. 화면의 누를 곳을 같은 자리에 두려고 비율로 알려 준다 */
-export function pickArea(i: number): { left: number; top: number; width: number; height: number } {
-  return { left: PAD / WIDTH, top: pickRowY(i) / HEIGHT, width: INNER / WIDTH, height: PICK_H / HEIGHT };
+/** 고르기 카드와 마지막 카드에서 i번째 줄이 있는 자리. 화면의 누를 곳을 같은 자리에 두려고 비율로 알려 준다 */
+export function rowArea(kind: 'pick' | 'next-year', i: number): { left: number; top: number; width: number; height: number } {
+  const [y, h] = kind === 'pick' ? [pickRowY(i), PICK_H] : [nextRowY(i), NEXT_H];
+  return { left: PAD / WIDTH, top: y / HEIGHT, width: INNER / WIDTH, height: h / HEIGHT };
 }
 
 const centered = (ctx: Ctx, text: string, y: number, px: number, color: string) => pixelText(ctx, text, (WIDTH - pixelCells(text) * px) / 2, y, px, color);

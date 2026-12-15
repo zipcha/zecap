@@ -32,11 +32,12 @@
         background: none; border: 0; padding: 0; cursor: pointer;
       }
       #stage #picks button { bottom: auto; }
-      #stage #picks button:hover { box-shadow: inset 0 0 0 3px #ffc857; }
+      #picks a { position: absolute; }
+      #stage #picks :is(button, a):hover { box-shadow: inset 0 0 0 3px #ffc857; }
       #prev { left: 0; }
       #next { right: 0; }
       #stage button:disabled { cursor: default; }
-      #stage button:focus-visible { outline: 3px solid #ffc857; outline-offset: -6px; }
+      #stage :is(button, a):focus-visible { outline: 3px solid #ffc857; outline-offset: -6px; }
 
       #side { width: 300px; display: flex; flex-direction: column; gap: 12px; }
       #side h1 { font-size: 20px; margin: 0; }

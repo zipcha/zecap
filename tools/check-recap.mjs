@@ -73,7 +73,9 @@ try {
       label: document.getElementById('card').getAttribute('aria-label'),
       prevDisabled: document.getElementById('prev').disabled,
       nextDisabled: document.getElementById('next').disabled,
-      links: [...document.querySelectorAll('#links a')].map((a) => a.textContent + ' -> ' + a.href + ' [' + a.target + ',' + a.rel + ']'),
+      links: [...document.querySelectorAll('#links a, #picks a')].map((a) => (a.getAttribute('aria-label') ?? a.textContent) + ' -> ' + a.href + ' [' + a.target + ',' + a.rel + ']'),
+      side: !document.getElementById('side').hidden,
+      offCenter: (() => { const r = document.getElementById('stage').getBoundingClientRect(); return Math.round(r.left + r.width / 2 - document.documentElement.clientWidth / 2); })(),
       shown: ['demo', 'mine', 'again', 'no-covers'].filter((id) => !document.getElementById(id).hidden).join(),
     }))()`);
 
@@ -90,7 +92,7 @@ try {
 
   for (let i = 0; i < count; i++) {
     if (/뒷면|질문/.test((await state()).label)) {
-      console.log(`card ${i + 1}: ${(await state()).label}, 공유 버튼 숨김 ${await evaluate(`document.getElementById('share').hidden`)}`);
+      console.log(`card ${i + 1}: ${(await state()).label}, 옆 버튼 숨김 ${await evaluate(`document.getElementById('side').hidden`)}`);
       await key('ArrowRight');
     }
     console.log(`card ${i + 1}:`, JSON.stringify(await state()));
@@ -116,6 +118,10 @@ try {
   console.log('after next click:', (await state()).label);
   await evaluate(`document.getElementById('stage').dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true }))`);
   console.log('after wheel up:', (await state()).label);
+
+  // 옆 버튼은 요약 카드에만 있으므로 거기로 가서 본다
+  for (let i = 0; i < count && !(await state()).side; i++) await key('ArrowRight');
+  console.log('share from:', (await state()).label);
 
   // 저장: 실제로 내려받지 않고, 만들어진 링크의 파일 이름과 종류만 본다
   const saved = await evaluate(`new Promise((resolve) => {
