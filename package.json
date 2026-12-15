@@ -1,0 +1,19 @@
+{
+  "name": "zeta-year-recap",
+  "private": true,
+  "version": "0.1.0",
+  "description": "1년 동안 제타에서 즐긴 플롯을 결산 카드로 넘겨 보는 크롬 확장",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.9",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
