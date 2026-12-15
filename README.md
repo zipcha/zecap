@@ -21,15 +21,14 @@
 
 컴퓨터의 크롬에서 됩니다. 휴대폰 앱에서 한 대화도 같은 계정이면 결산에 들어갑니다.
 
-```bash
-npm install
-npm run build      # dist/ 폴더에 확장이 만들어집니다
-```
+1. **[zeta-checkpoint-2026.zip 내려받기](https://github.com/zipcha/zeta-checkpoint-2026/releases/latest/download/zeta-checkpoint-2026.zip)**
+2. 내려받은 파일의 압축을 풉니다. 풀린 폴더는 지우지 마세요. 지우면 확장도 멈춥니다.
+3. 크롬 주소창에 `chrome://extensions`를 입력해 엽니다.
+4. 오른쪽 위 **개발자 모드**를 켭니다.
+5. 왼쪽 위 **압축해제된 확장 프로그램을 로드합니다**를 누르고, 방금 푼 폴더를 고릅니다. 안에 `manifest.json`이 보이는 폴더입니다.
+6. 주소창 오른쪽 퍼즐 모양을 누르고, **제타 연말 결산** 옆의 핀을 눌러 아이콘을 꺼내 둡니다.
 
-1. 크롬 주소창에 `chrome://extensions`를 입력해 엽니다.
-2. 오른쪽 위 **개발자 모드**를 켭니다.
-3. 왼쪽 위 **압축해제된 확장 프로그램을 로드합니다**를 누르고 `dist` 폴더를 고릅니다.
-4. 주소창 오른쪽 퍼즐 모양을 누르고, **제타 연말 결산** 옆의 핀을 눌러 아이콘을 꺼내 둡니다.
+**업데이트**할 때는 새 zip을 같은 폴더에 덮어써서 풀고, `chrome://extensions`에서 이 확장의 ↻를 누른 뒤 제타 탭을 새로고침합니다. 모아 둔 기록은 남습니다.
 
 ## 쓰는 법
 
@@ -82,9 +81,10 @@ npm run build      # dist/ 폴더에 확장이 만들어집니다
 ## 개발
 
 ```bash
+npm install
+npm run build      # dist/ 폴더에 확장이 만들어집니다. 이 폴더를 크롬에 불러옵니다
 npm test           # 단위 테스트
 npm run typecheck
-npm run build
 ```
 
 화면만 확인하려면 확장을 설치하지 않아도 됩니다.
