@@ -36,12 +36,16 @@ export type Cache = {
 
 export type PlotRef = { plotId: string; name: string; imageUrl: string | null };
 
+/** 칭호와, 그 칭호가 붙은 까닭(내 기록의 숫자) */
+export type Title = { name: string; reason: string };
+
 export type Card =
   | { kind: 'empty' }
   | { kind: 'plot-count'; plots: number; covers: PlotRef[] }
   | { kind: 'top-plots'; items: (PlotRef & { turns: number })[] }
   | { kind: 'total-turns'; turns: number; perDay: number }
   | { kind: 'tags'; items: { tag: string; plots: number; share: number }[]; basis: number }
+  | { kind: 'summary'; plots: number; turns: number; covers: PlotRef[]; tags: string[]; title: Title }
   | { kind: 'next-year'; items: PlotRef[] };
 
 export type Recap = {

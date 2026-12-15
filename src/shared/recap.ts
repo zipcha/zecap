@@ -1,5 +1,5 @@
 // 결산 계산. Snapshot을 받아 카드를 만든다. 화면도 크롬 API도 모른다.
-import type { Card, PlotRef, Recap, Snapshot } from './types';
+import type { Card, PlotRef, Recap, Snapshot, Title } from './types';
 
 export const UNKNOWN_PLOT = '이름 없는 플롯';
 /** 태그는 많이 대화한 플롯 이만큼에서만 받아 온다 */
@@ -68,6 +68,18 @@ export function tagShare(snapshot: Snapshot, n = TOP_TAGS): { items: { tag: stri
   return { items, basis: tagged.length };
 }
 
+/**
+ * 요약 카드의 칭호. 성격을 진단하지 않고 기록의 숫자에 이름을 붙인다. 그래서 늘 까닭을 같이 적는다.
+ * 어느 쪽이든 듣기 좋은 말로 둔다: 많이 한 사람을 나무라지 않고, 적게 한 사람을 얕보지 않는다.
+ */
+export function titleOf(plots: number, turns: number, topTurns: number, perDay: number): Title {
+  const num = (value: number) => value.toLocaleString('ko-KR');
+  if (plots >= 3 && topTurns / turns >= 0.4) return { name: '한 이야기 정주행러', reason: `1위 이야기에서만 ${num(topTurns)}턴` };
+  if (plots >= 100) return { name: '이야기 수집가', reason: `말을 건 플롯만 ${num(plots)}개` };
+  if (perDay >= 10) return { name: '지치지 않는 이야기꾼', reason: `하루 평균 ${num(Math.round(perDay))}턴` };
+  return { name: '느긋한 탐험가', reason: `플롯 ${num(plots)}개를 내 속도로` };
+}
+
 const refOf = ({ plotId, name, imageUrl }: PlotRef): PlotRef => ({ plotId, name, imageUrl });
 
 /** 그 카드에서 "돌아가기"로 갈 수 있는 플롯들 */
@@ -91,12 +103,22 @@ export function buildRecap(snapshot: Snapshot): Recap {
   const turns = totals.reduce((sum, plot) => sum + plot.turns, 0);
   const tags = tagShare(snapshot);
 
+  const perDay = turnsPerDay(turns, year, snapshot.collectedAt);
+
   const cards: Card[] = [
     { kind: 'plot-count', plots: totals.length, covers: totals.slice(0, COVER_PLOTS).map(refOf) },
     { kind: 'top-plots', items: top },
-    { kind: 'total-turns', turns, perDay: turnsPerDay(turns, year, snapshot.collectedAt) },
+    { kind: 'total-turns', turns, perDay },
   ];
   if (tags.items.length > 0) cards.push({ kind: 'tags', ...tags });
+  cards.push({
+    kind: 'summary',
+    plots: totals.length,
+    turns,
+    covers: top.map(refOf),
+    tags: tags.items.slice(0, 3).map((item) => item.tag),
+    title: titleOf(totals.length, turns, top[0].turns, perDay),
+  });
   cards.push({ kind: 'next-year', items: top.map(refOf) });
   return { year, past, hero: refOf(totals[0]), cards };
 }

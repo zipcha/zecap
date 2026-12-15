@@ -52,6 +52,11 @@
       #save { background: #ffcf4a; color: #110e1d; border-color: #ffcf4a; font-weight: 700; text-align: center; }
       #save:hover, #gather:hover { background: #ffdf85; }
 
+      #share { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      #save, #to-app, #shared { grid-column: 1 / -1; }
+      #to-story, #to-x, #to-app { text-align: center; }
+      #shared:empty { display: none; }
+      #side #shared { color: #ffcf4a; }
       #again, #mine { text-align: center; }
 
       #start { max-width: 440px; }
@@ -92,7 +97,13 @@
       <p id="skipped" hidden></p>
       <p id="no-covers" hidden>예전에 모은 기록이라 표지가 없어요. <b>기록 다시 모으기</b>를 누르면 표지가 들어갑니다.</p>
       <div id="links"></div>
-      <button id="save" class="action" type="button">이 카드 이미지로 저장</button>
+      <div id="share">
+        <button id="save" class="action" type="button">이 카드 이미지로 저장</button>
+        <button id="to-story" class="action" type="button">인스타 스토리용</button>
+        <button id="to-x" class="action" type="button">X에 공유</button>
+        <button id="to-app" class="action" type="button" hidden>다른 앱으로 보내기</button>
+        <p id="shared" role="status"></p>
+      </div>
       <a id="mine" class="action" href="recap.html" hidden>내 기록으로 만들기</a>
       <button id="again" class="action" type="button" hidden>기록 다시 모으기</button>
     </aside>

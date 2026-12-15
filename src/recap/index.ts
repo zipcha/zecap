@@ -6,7 +6,7 @@ import { collect, CollectError, type Progress } from './collect';
 import { coverLoader } from './covers';
 import { demoSnapshot } from './demo';
 import { drawCard } from './draw';
-import { fileName, savePng } from './save';
+import { canSend, fileName, savePng, saveForStory, sendToApp, shareToX } from './save';
 import { connectZeta } from './tabs';
 
 const WHEEL_GAP_MS = 450;
@@ -92,6 +92,7 @@ function showCards(recap: Recap) {
 
   const show = (to: number) => {
     const moved = to !== index;
+    if (moved) $('shared').textContent = '';
     index = Math.min(Math.max(to, 0), recap.cards.length - 1);
     drawCard(ctx, recap, index, coverOf);
     if (moved && !calm) {
@@ -140,7 +141,19 @@ function showCards(recap: Recap) {
     { passive: false },
   );
 
-  $('save').addEventListener('click', () => void savePng(canvas, fileName(recap.year, index)));
+  // 공유는 어느 카드에서나 된다. 지금 보이는 카드가 나간다
+  const share = (id: string, work: (name: string) => Promise<string>) =>
+    $(id).addEventListener('click', () => {
+      work(fileName(recap.year, index)).then(
+        (guide) => ($('shared').textContent = guide),
+        () => ($('shared').textContent = '이미지를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'),
+      );
+    });
+  share('save', (name) => savePng(canvas, name).then(() => ''));
+  share('to-story', (name) => saveForStory(canvas, name));
+  share('to-x', (name) => shareToX(canvas, recap, name));
+  share('to-app', (name) => sendToApp(canvas, name));
+  $('to-app').hidden = !canSend();
 
   $('viewer').hidden = false;
   $('side').hidden = false;

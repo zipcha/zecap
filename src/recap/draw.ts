@@ -241,6 +241,50 @@ function draw(ctx: Ctx, card: Card, recap: Recap, when: string, coverOf: CoverOf
       break;
     }
 
+    case 'summary': {
+      // 인스타 스토리는 위아래 250px쯤이 앱 버튼에 가려진다. 알맹이는 그 안쪽에 둔다
+      const y = paragraph(ctx, `나의 ${recap.year} 제타`, PAD, 250, INNER, { size: 80, weight: 800 }) + 24;
+      const gap = 24;
+
+      const coverH = 350;
+      const coverW = (INNER - gap * 2) / 3;
+      for (let i = 0; i < 3; i++) {
+        const x = PAD + i * (coverW + gap);
+        if (card.covers[i]) coverTile(ctx, coverOf, card.covers[i], x, y, coverW, coverH, i === 0 ? SAVE : EDGE);
+        else emptyTile(ctx, x, y, coverW, coverH);
+      }
+
+      const statY = y + coverH + gap;
+      const statH = 220;
+      const half = (INNER - gap) / 2;
+      const stats: [string, number, string][] = [
+        ['즐긴 플롯', card.plots, '개'],
+        ['대화방에 남은 턴', card.turns, '턴'],
+      ];
+      stats.forEach(([label, value, unit], i) => {
+        const x = PAD + i * (half + gap);
+        panel(ctx, x, statY, half, statH, PANEL, EDGE);
+        line(ctx, label, x + 40, statY + 36, { size: 36, weight: 600, color: SOFT });
+        counter(ctx, value, unit, x + 40, statY + 100, 12, half - 80, SAVE);
+      });
+
+      let next = statY + statH + gap;
+      if (card.tags.length > 0) {
+        const tagH = 200;
+        panel(ctx, PAD, next, INNER, tagH, PANEL, EDGE);
+        line(ctx, `${when} 내 취향`, PAD + 40, next + 36, { size: 36, weight: 600, color: SOFT });
+        paragraph(ctx, card.tags.map((tag) => `#${tag}`).join('  '), PAD + 40, next + 98, INNER - 80, { size: 52, weight: 800, maxLines: 1 });
+        next += tagH + gap;
+      }
+
+      const titleH = 250;
+      panel(ctx, PAD, next, INNER, titleH, '#2b2348', SAVE);
+      line(ctx, '획득한 칭호', PAD + 40, next + 36, { size: 36, weight: 600, color: SAVE });
+      line(ctx, card.title.name, PAD + 40, next + 90, { size: 66, weight: 800 });
+      line(ctx, card.title.reason, PAD + 40, next + 178, { size: 36, color: SOFT });
+      break;
+    }
+
     case 'next-year': {
       const y = title(ctx, recap.past ? '올해도 이어 갈 이야기' : '내년에도 이어 갈 이야기');
       pixelText(ctx, 'CONTINUE?', PAD, y + 36, 16, SAVE);

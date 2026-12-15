@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRecap, plotTotals, plotsOf, recapYear, tagShare, turnsPerDay, UNKNOWN_PLOT } from './recap';
+import { buildRecap, plotTotals, plotsOf, recapYear, tagShare, titleOf, turnsPerDay, UNKNOWN_PLOT } from './recap';
 import type { RoomStat, Snapshot } from './types';
 
 const at = (y: number, m: number, d: number) => new Date(y, m - 1, d).getTime();
@@ -114,12 +114,13 @@ describe('buildRecap', () => {
     const snap = snapshot([room('r1', 'a', 50), room('r2', 'b', 30), room('r3', 'c', 0)], { a: ['로맨스'] });
     const recap = buildRecap(snap);
     expect(recap.year).toBe(2026);
-    expect(recap.cards.map((card) => card.kind)).toEqual(['plot-count', 'top-plots', 'total-turns', 'tags', 'next-year']);
+    expect(recap.cards.map((card) => card.kind)).toEqual(['plot-count', 'top-plots', 'total-turns', 'tags', 'summary', 'next-year']);
     expect(recap.cards[0]).toMatchObject({ kind: 'plot-count', plots: 2, covers: [{ plotId: 'a' }, { plotId: 'b' }] });
     expect(recap.hero?.plotId).toBe('a');
     expect(recap.cards[2]).toMatchObject({ kind: 'total-turns', turns: 80 });
     expect(recap.cards[3]).toMatchObject({ kind: 'tags', basis: 1 });
-    expect(recap.cards[4]).toEqual({
+    expect(recap.cards[4]).toMatchObject({ kind: 'summary', plots: 2, turns: 80, tags: ['로맨스'], covers: [{ plotId: 'a' }, { plotId: 'b' }] });
+    expect(recap.cards[5]).toEqual({
       kind: 'next-year',
       items: [
         { plotId: 'a', name: '플롯 A', imageUrl: 'https://image.zeta-ai.io/a' },
@@ -142,7 +143,7 @@ describe('buildRecap', () => {
 
   it('태그가 하나도 없으면 태그 카드를 뺀다', () => {
     const snap = snapshot([room('r1', 'a', 50)]);
-    expect(buildRecap(snap).cards.map((card) => card.kind)).toEqual(['plot-count', 'top-plots', 'total-turns', 'next-year']);
+    expect(buildRecap(snap).cards.map((card) => card.kind)).toEqual(['plot-count', 'top-plots', 'total-turns', 'summary', 'next-year']);
   });
 
   it('말을 건 방이 없으면 빈 카드 한 장', () => {
@@ -151,10 +152,23 @@ describe('buildRecap', () => {
   });
 });
 
+describe('titleOf', () => {
+  it('기록의 숫자로 칭호를 고르고 까닭을 적는다', () => {
+    expect(titleOf(7, 1967, 1322, 5.6)).toEqual({ name: '한 이야기 정주행러', reason: '1위 이야기에서만 1,322턴' });
+    expect(titleOf(1058, 9000, 400, 26)).toEqual({ name: '이야기 수집가', reason: '말을 건 플롯만 1,058개' });
+    expect(titleOf(30, 4000, 500, 11.4)).toEqual({ name: '지치지 않는 이야기꾼', reason: '하루 평균 11턴' });
+    expect(titleOf(5, 60, 15, 0.2)).toEqual({ name: '느긋한 탐험가', reason: '플롯 5개를 내 속도로' });
+  });
+
+  it('플롯이 한두 개면 한 이야기에 몰리는 게 당연하므로 정주행러로 보지 않는다', () => {
+    expect(titleOf(1, 60, 60, 0.2).name).toBe('느긋한 탐험가');
+  });
+});
+
 describe('plotsOf', () => {
   it('플롯이 나오는 카드에서만 돌아갈 곳을 준다', () => {
     const snap = snapshot([room('r1', 'a', 50), room('r2', 'b', 30)], { a: ['로맨스'] });
     const ids = buildRecap(snap).cards.map((card) => plotsOf(card).map((plot) => plot.plotId));
-    expect(ids).toEqual([[], ['a', 'b'], [], [], ['a', 'b']]);
+    expect(ids).toEqual([[], ['a', 'b'], [], [], [], ['a', 'b']]);
   });
 });

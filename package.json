@@ -1,7 +1,7 @@
 {
   "name": "zeta-year-recap",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "1년 동안 제타에서 즐긴 플롯을 결산 카드로 넘겨 보는 크롬 확장",
   "type": "module",
   "scripts": {

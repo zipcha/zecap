@@ -117,6 +117,30 @@ try {
     setTimeout(() => resolve('no download link'), 3000);
   })`);
   console.log('save:', JSON.stringify(saved));
+  // 공유: X 창은 열지 않고 주소만 받고, 복사된 이미지는 클립보드에서 다시 읽어 본다
+  await send('Browser.grantPermissions', { permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] }).catch(() => {});
+  await send('Page.bringToFront');
+  const shared = await evaluate(`(async () => {
+    const opened = [];
+    window.open = (url) => void opened.push(url);
+    const wait = async (id) => {
+      document.getElementById('shared').textContent = '';
+      document.getElementById(id).click();
+      for (let i = 0; i < 40 && !document.getElementById('shared').textContent; i++) await new Promise((r) => setTimeout(r, 100));
+      return document.getElementById('shared').textContent;
+    };
+    const x = await wait('to-x');
+    const story = await wait('to-story');
+    const types = await navigator.clipboard.read().then(async ([item]) => {
+      const bitmap = await createImageBitmap(await item.getType('image/png'));
+      return bitmap.width + 'x' + bitmap.height;
+    }, (e) => 'clipboard: ' + e.message);
+    return { x, text: opened.map((u) => new URL(u).origin + new URL(u).pathname + ' | ' + new URL(u).searchParams.get('text')), clipboard: types, story, toApp: !document.getElementById('to-app').hidden };
+  })()`);
+  console.log('share:', JSON.stringify(shared));
+  const shareShot = await send('Page.captureScreenshot', { format: 'png' });
+  await writeFile(join(outdir, 'share.png'), Buffer.from(shareShot.data, 'base64'));
+
   // 시작 화면은 확장 안에서만 뜨므로, 생김새만 보려고 억지로 꺼내 찍는다
   await evaluate(`(() => {
     for (const id of ['viewer', 'side']) document.getElementById(id).hidden = true;
