@@ -3,8 +3,8 @@
 ## 1. 준비
 
 ```bash
-git clone https://github.com/zipcha/zeta-checkpoint-2026.git   # 이미 있으면 git pull
-cd zeta-checkpoint-2026
+git clone https://github.com/zipcha/zecap.git   # 이미 있으면 git pull
+cd zecap
 npm install
 npm run build
 git config user.name     # zipcha가 아니면 커밋하기 전에 맞춘다

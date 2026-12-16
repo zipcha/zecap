@@ -23,7 +23,7 @@
 
 컴퓨터의 크롬에서 됩니다. 휴대폰 앱에서 한 대화도 같은 계정이면 결산에 들어갑니다.
 
-1. **[zeta-checkpoint-2026.zip 내려받기](https://github.com/zipcha/zeta-checkpoint-2026/releases/latest/download/zeta-checkpoint-2026.zip)**
+1. **[zeta-checkpoint-2026.zip 내려받기](https://github.com/zipcha/zecap/releases/latest/download/zeta-checkpoint-2026.zip)**
 2. 내려받은 파일의 압축을 풉니다. 풀린 폴더는 지우지 마세요. 지우면 확장도 멈춥니다.
 3. 크롬 주소창에 `chrome://extensions`를 입력해 엽니다.
 4. 오른쪽 위 **개발자 모드**를 켭니다.
