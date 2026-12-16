@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "제타 연말 결산",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "1년 동안 제타에서 즐긴 플롯을 결산 카드로 넘겨 보는 확장",
   "minimum_chrome_version": "120",
   "host_permissions": ["https://zeta-ai.io/*"],
