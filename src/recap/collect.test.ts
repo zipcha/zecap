@@ -145,11 +145,11 @@ describe('collect', () => {
     });
   });
 
-  it('한꺼번에 3개까지만 묻는다', async () => {
+  it('한꺼번에 6개까지만 묻는다', async () => {
     const rooms = Array.from({ length: 12 }, (_, i) => listed(i + 1, at(2026, 5, 1)));
     const zeta = fakeZeta([{ rooms, nextCursor: null }], {});
     await collect(deps(zeta.send).value);
-    expect(zeta.peak()).toBe(3);
+    expect(zeta.peak()).toBe(6);
   });
 
   it('진행 상황을 단계별로 알린다', async () => {

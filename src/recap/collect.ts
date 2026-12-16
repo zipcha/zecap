@@ -6,7 +6,7 @@ import type { ListedRoom } from '../shared/reduce';
 import type { Cache, Snapshot } from '../shared/types';
 
 /** 한꺼번에 묻는 방의 수. 제타에 부담을 주지 않으려고 작게 둔다 */
-const PARALLEL = 3;
+const PARALLEL = 6;
 /** 방 하나를 끝낼 때마다 쉬는 시간. 쉬지 않으면 1초에 30번 넘게 묻게 된다 (docs/spike.md) */
 export const ROOM_GAP_MS = 100;
 /** 실패했을 때 다시 묻기 전에 기다리는 시간. 다 쓰면 포기한다 */
