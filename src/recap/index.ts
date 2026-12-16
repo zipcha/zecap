@@ -24,7 +24,7 @@ function describe(progress: Progress): string {
     case 'list':
       return `대화 목록을 받는 중… (방 ${progress.rooms.toLocaleString('ko-KR')}개)`;
     case 'count':
-      return `턴 수를 세는 중… ${progress.done.toLocaleString('ko-KR')} / ${progress.total.toLocaleString('ko-KR')}`;
+      return `턴 수를 세는 중… ${progress.done.toLocaleString('ko-KR')} / ${progress.total.toLocaleString('ko-KR')} (${Math.floor(progress.done * 100 / Math.max(progress.total, 1))}%)`;
     case 'tags':
       return `태그를 받는 중… ${progress.done} / ${progress.total}`;
   }
