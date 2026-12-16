@@ -101,7 +101,8 @@ async function main() {
     $('start').hidden = false;
     return;
   }
-  await document.fonts.ready;
+  // 캔버스는 글꼴을 기다려 주지 않는다. 카드를 그리기 전에 불러 두고, 못 불러오면 다른 글꼴로라도 보여 준다
+  await document.fonts.load("500 40px 'Pretendard'", '가').catch(() => {});
   $('demo').hidden = !isDemo;
   $('again').hidden = isDemo;
   $('mine').hidden = !(isDemo && inExtension);

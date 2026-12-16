@@ -97,25 +97,14 @@ export function showCards(recap: Recap, pick: string | null, onPick: (plotId: st
     const label = index === INTRO ? '시작 화면' : lock() === 'back' ? '칭호가 든 카드의 뒷면' : lock() ? '질문: 말을 건 이야기는 모두 몇 개일까요?' : `결산 카드 ${index + 1} / ${recap.cards.length}`;
     canvas.setAttribute('aria-label', label);
 
-    // 카드보다 먼저 플롯 이름을 보여 주면 재미가 없다
-    const plots = card && shown ? pickFirst(plotsOf(card), pick) : [];
-    $('links').replaceChildren(
-      ...(card?.kind === 'summary' ? plots.slice(0, 1) : []).map((plot) => {
-        const link = linkTo(plot);
-        link.className = 'action';
-        const small = document.createElement('small');
-        small.textContent = '이 플롯으로 돌아가기';
-        link.append(small, plot.name);
-        return link;
-      }),
-    );
     $('share').hidden = index === INTRO || !!lock();
     // 옆의 버튼들은 뒤집은 요약 카드에서만 보인다. 그 밖에는 카드만 가운데에 있다.
     // 빈 결산은 카드가 한 장뿐이라, 다시 모을 수 있게 그대로 둔다. 다시 모으는 중(viewer가 숨음)에는 꺼내지 않는다
     $('side').hidden = $('viewer').hidden || !!lock() || !(card?.kind === 'summary' || card?.kind === 'empty');
 
-    // 마지막 카드에서는 카드 위의 세 줄이 그 플롯으로 가는 링크가 된다
+    // 마지막 카드에서는 카드 위의 세 줄이 그 플롯으로 가는 링크가 된다. 다 공개되기 전에는 이름이 먼저 드러나지 않게 비워 둔다
     if (card?.kind === 'next-year') {
+      const plots = shown ? pickFirst(plotsOf(card), pick) : [];
       $('picks').replaceChildren(
         ...plots.map((plot, i) => {
           const link = linkTo(plot);

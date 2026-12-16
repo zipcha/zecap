@@ -73,7 +73,7 @@ try {
       label: document.getElementById('card').getAttribute('aria-label'),
       prevDisabled: document.getElementById('prev').disabled,
       nextDisabled: document.getElementById('next').disabled,
-      links: [...document.querySelectorAll('#links a, #picks a')].map((a) => (a.getAttribute('aria-label') ?? a.textContent) + ' -> ' + a.href + ' [' + a.target + ',' + a.rel + ']'),
+      links: [...document.querySelectorAll('#picks a')].map((a) => (a.getAttribute('aria-label') ?? a.textContent) + ' -> ' + a.href + ' [' + a.target + ',' + a.rel + ']'),
       side: !document.getElementById('side').hidden,
       offCenter: (() => { const r = document.getElementById('stage').getBoundingClientRect(); return Math.round(r.left + r.width / 2 - document.documentElement.clientWidth / 2); })(),
       shown: ['demo', 'mine', 'again', 'no-covers'].filter((id) => !document.getElementById(id).hidden).join(),
