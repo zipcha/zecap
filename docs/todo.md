@@ -27,7 +27,7 @@ git config user.name     # zipcha가 아니면 커밋하기 전에 맞춘다
 ## 3. 이해 확인
 
 - [x] 단위 01을 안 보고 다시 말해 보기: Q1(왜 탭 둘로 나눴나), Q4(왜 책갈피를 글자로 꺼내나)
-- [ ] 단위 [02](zstack/02-recap.md) 질문 4개와 직접 수정
+- [x] 단위 [02](zstack/02-recap.md) 질문 4개와 직접 수정
 - [ ] 단위 [04](zstack/04-show.md)
 - [ ] 단위 [03](zstack/03-draw.md)
 
