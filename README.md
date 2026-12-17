@@ -22,7 +22,7 @@
 제타에 로그인하지 않아도 예시 데이터로 바로 볼 수 있습니다.
 
 1. [zeta-checkpoint-2026.zip](https://github.com/zipcha/zecap/releases/latest/download/zeta-checkpoint-2026.zip)을 받아 압축을 풉니다.
-2. 크롬 `chrome://extensions` → **개발자 모드** 켜기 → **압축해제된 확장 프로그램을 로드합니다** → 압축을 푼 폴더 선택
+2. 크롬 `chrome://extensions` → **개발자 모드** 켜기 → **압축해제된 확장 프로그램 로드** → 압축을 푼 폴더 선택 ([그림으로 보기](#설치))
 3. 주소창 오른쪽 퍼즐 모양 → **제타 연말 결산** → **예시 데이터로 미리 보기**
 4. **PRESS START**를 누르고, 카드를 눌러 넘깁니다.
 
@@ -59,12 +59,31 @@ PRESS START → ① 질문에 답하기 → ② ~ ④ 기록과 칭호 모으기
 
 ### 방법 A. 배포 파일로 설치 (빌드 불필요)
 
-1. **[zeta-checkpoint-2026.zip 내려받기](https://github.com/zipcha/zecap/releases/latest/download/zeta-checkpoint-2026.zip)**
-2. 내려받은 파일의 압축을 풉니다. 풀린 폴더는 지우지 마세요. 지우면 확장도 멈춥니다.
-3. 크롬 주소창에 `chrome://extensions`를 입력해 엽니다.
-4. 오른쪽 위 **개발자 모드**를 켭니다.
-5. 왼쪽 위 **압축해제된 확장 프로그램을 로드합니다**를 누르고, 방금 푼 폴더를 고릅니다. 안에 `manifest.json`이 보이는 폴더입니다.
-6. 주소창 오른쪽 퍼즐 모양을 누르고, **제타 연말 결산** 옆의 핀을 눌러 아이콘을 꺼내 둡니다.
+**1. 설치 파일 내려받기**
+
+**[zeta-checkpoint-2026.zip 내려받기](https://github.com/zipcha/zecap/releases/latest/download/zeta-checkpoint-2026.zip)** 를 눌러 받고 압축을 풉니다. 풀린 폴더는 지우지 마세요. 지우면 확장도 멈춥니다.
+
+**2. 개발자 모드 켜기**
+
+크롬 주소창에 `chrome://extensions`를 입력해 열고, 오른쪽 위 **개발자 모드**를 켭니다.
+
+<img src="docs/img/install-1-devmode.png" alt="chrome://extensions 오른쪽 위의 개발자 모드 스위치" width="720" />
+
+**3. 압축을 푼 폴더 고르기**
+
+왼쪽 위에 나타난 **압축해제된 확장 프로그램 로드**를 누르고, 방금 푼 폴더를 고릅니다. 안에 `manifest.json`이 보이는 폴더입니다. 크롬 버전에 따라 버튼 이름이 "압축해제된 확장 프로그램을 로드합니다"일 수 있습니다.
+
+<img src="docs/img/install-2-load.png" alt="왼쪽 위의 압축해제된 확장 프로그램 로드 버튼" width="720" />
+
+**4. 설치 확인**
+
+목록에 **제타 연말 결산**이 보이면 설치된 것입니다. 주소창 오른쪽에 아이콘이 안 보이면 퍼즐 모양을 누르고, **제타 연말 결산** 옆의 핀을 눌러 꺼내 둡니다.
+
+<img src="docs/img/install-3-loaded.png" alt="확장 프로그램 목록에 나타난 제타 연말 결산" width="720" />
+
+**5. 제타 탭 새로고침**
+
+제타를 이미 열어 두었다면 그 탭을 한 번 새로고침합니다.
 
 **업데이트**할 때는 새 zip을 같은 폴더에 덮어써서 풀고, `chrome://extensions`에서 이 확장의 ↻를 누른 뒤 제타 탭을 새로고침합니다. 모아 둔 기록은 남습니다.
 
@@ -77,7 +96,7 @@ npm install
 npm run build        # 결과: dist/
 ```
 
-이후는 방법 A의 3~6번과 같고, 5번에서 `dist` 폴더를 고릅니다.
+이후는 방법 A의 2~5번과 같고, 3번에서 `dist` 폴더를 고릅니다.
 
 ## 쓰는 법
 
