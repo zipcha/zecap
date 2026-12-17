@@ -101,7 +101,7 @@ npm run build        # 결과: dist/
 ## 쓰는 법
 
 ### 1. 제타에 로그인하고 결산 화면 열기
-
+<img width="1919" height="51" alt="Group 809" src="https://github.com/user-attachments/assets/a80068ba-c625-4321-acd6-44d0afbe2556" />
 같은 크롬에서 [제타](https://zeta-ai.io/ko)에 로그인한 뒤 확장 아이콘을 누르면 결산 화면이 새 탭으로 열립니다.
 
 ### 2. 결산 만들기
