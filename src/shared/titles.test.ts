@@ -3,7 +3,7 @@ import { fullTitle, plotTitle, tagTitle, turnTitle } from './titles';
 
 describe('칭호', () => {
   it('구간의 경계에서 다음 칭호로 넘어간다', () => {
-    expect([1, 9, 10, 99, 100, 299, 300, 999, 1000].map(plotTitle)).toEqual([
+    expect([1, 9, 10, 99, 100, 299, 300, 499, 500, 999, 1000].map(plotTitle)).toEqual([
       '일편단심',
       '일편단심',
       '호기심 대장',
@@ -12,6 +12,8 @@ describe('칭호', () => {
       '플롯 단골',
       '플롯 부자',
       '플롯 부자',
+      '플롯 갑부',
+      '플롯 갑부',
       '플롯 재벌',
     ]);
     expect([1, 29, 30, 99, 100, 299, 300, 999, 1000].map(turnTitle)).toEqual([

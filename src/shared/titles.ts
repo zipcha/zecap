@@ -7,6 +7,7 @@ import type { Title } from './types';
 /** 말을 건 플롯 수 → 별명 */
 const BY_PLOTS: [min: number, name: string][] = [
   [1000, '플롯 재벌'],
+  [500, '플롯 갑부'],
   [300, '플롯 부자'],
   [100, '플롯 단골'],
   [10, '호기심 대장'],
