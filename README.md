@@ -87,7 +87,7 @@ PRESS START → ① 질문에 답하기 → ② ~ ④ 기록과 칭호 모으기
 
 **업데이트**할 때는 새 zip을 같은 폴더에 덮어써서 풀고, `chrome://extensions`에서 이 확장의 ↻를 누른 뒤 제타 탭을 새로고침합니다. 모아 둔 기록은 남습니다.
 
-### 방법 B. 소스에서 빌드
+### 방법 B. 소스에서 빌드 ( node.js 필요)
 
 ```bash
 git clone https://github.com/zipcha/zecap.git
