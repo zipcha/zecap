@@ -8,7 +8,7 @@
 
 | 바로가기 | |
 | --- | --- |
-| 설치 파일 | [zeta-checkpoint-2026.zip](https://github.com/zipcha/zecap/releases/latest/download/zeta-checkpoint-2026.zip) |
+| 설치 파일 | [zecap.zip](https://github.com/zipcha/zecap/releases/latest/download/zecap.zip) |
 | 설치 · 쓰는 법 | [빠른 시작](#빠른-시작-3분) · [설치](#설치) · [쓰는 법 (단계별 그림)](#쓰는-법) |
 | 설명서 | [docs/write-up.md](docs/write-up.md) |
 | 개발 기록 | [결정과 버린 대안](docs/decisions.md) · [제타 구조 분석](docs/spike.md) · [이해 확인](docs/zstack.md) |
@@ -21,7 +21,7 @@
 
 제타에 로그인하지 않아도 예시 데이터로 바로 볼 수 있습니다.
 
-1. [zeta-checkpoint-2026.zip](https://github.com/zipcha/zecap/releases/latest/download/zeta-checkpoint-2026.zip)을 받아 압축을 풉니다.
+1. [zecap.zip](https://github.com/zipcha/zecap/releases/latest/download/zecap.zip)을 받아 압축을 풉니다.
 2. 크롬 `chrome://extensions` → **개발자 모드** 켜기 → **압축해제된 확장 프로그램 로드** → 압축을 푼 폴더 선택 ([그림으로 보기](#설치))
 3. 주소창 오른쪽 퍼즐 모양 → **제타 연말 결산** → **예시 데이터로 미리 보기**
 4. **PRESS START**를 누르고, 카드를 눌러 넘깁니다.
@@ -61,7 +61,7 @@ PRESS START → ① 질문에 답하기 → ② ~ ④ 기록과 칭호 모으기
 
 **1. 설치 파일 내려받기**
 
-**[zeta-checkpoint-2026.zip 내려받기](https://github.com/zipcha/zecap/releases/latest/download/zeta-checkpoint-2026.zip)** 를 눌러 받고 압축을 풉니다. 풀린 폴더는 지우지 마세요. 지우면 확장도 멈춥니다.
+**[zecap.zip 내려받기](https://github.com/zipcha/zecap/releases/latest/download/zecap.zip)** 를 눌러 받고 압축을 풉니다. 풀린 폴더는 지우지 마세요. 지우면 확장도 멈춥니다.
 
 **2. 개발자 모드 켜기**
 
