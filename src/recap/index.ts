@@ -116,7 +116,9 @@ async function main() {
   // 고른 플롯은 해마다 따로 기억한다. 예시 화면에서 고른 것은 저장하지 않는다
   const saved = isDemo ? null : ((await chrome.storage.local.get('pick')).pick as { year: number; plotId: string } | undefined);
   showCards(buildRecap(snapshot), saved?.year === year ? saved.plotId : null, (plotId) => {
-    if (plotId === null) void chrome.storage.local.set({ pick: { year, plotId } });
+    if (isDemo) return;
+    if (plotId === null) void chrome.storage.local.remove('pick');
+    else void chrome.storage.local.set({ pick: { year, plotId } });
   });
 }
 

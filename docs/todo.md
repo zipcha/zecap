@@ -28,7 +28,7 @@ git config user.name     # zipcha가 아니면 커밋하기 전에 맞춘다
 
 - [x] 단위 01을 안 보고 다시 말해 보기: Q1(왜 탭 둘로 나눴나), Q4(왜 책갈피를 글자로 꺼내나)
 - [x] 단위 [02](zstack/02-recap.md) 질문 4개와 직접 수정
-- [ ] 단위 [04](zstack/04-show.md)
+- [x] 단위 [04](zstack/04-show.md)
 - [ ] 단위 [03](zstack/03-draw.md)
 
 Claude Code에 "docs/zstack 이어서 하자. 답을 먼저 알려 주지 말고 힌트만 줘"라고 하면 이어진다.
@@ -43,4 +43,5 @@ Claude Code에 "docs/zstack 이어서 하자. 답을 먼저 알려 주지 말고
 
 - [ ] X에 공유를 누른 뒤 Ctrl+V로 이미지가 붙는가
 - [ ] "다른 앱으로 보내기"에서 공유 창이 뜨는가
+- [ ] 카드를 눌러 넘긴 뒤 Enter를 누르면 카드 절반에 노란 초점 테두리가 생긴다. 더 작게 보여 줄지 정하기 (`recap.html` 47줄)
 - [ ] z-2: 긴 대화방에서 위로 스크롤하면 메시지가 섞이는가. `data-index`가 다시 매겨지는 것을 이 프로젝트에서 봤다 ([spike.md](spike.md) 2번)

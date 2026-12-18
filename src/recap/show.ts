@@ -29,7 +29,7 @@ function place(element: HTMLElement, kind: 'pick' | 'next-year', i: number) {
   for (const [side, ratio] of Object.entries(rowArea(kind, i))) element.style.setProperty(side, `${ratio * 100}%`);
 }
 
-/** pick = 전에 고른 올해의 플롯. 새로 고르면 onPick으로 알려 준다 */
+/** pick = 전에 고른 올해의 플롯. 새로 고르면 onPick으로 알려 주고, 고른 것을 다시 눌러 풀면 null을 알려 준다 */
 export function showCards(recap: Recap, pick: string | null, onPick: (plotId: string | null) => void) {
   const canvas = $<HTMLCanvasElement>('card');
   const ctx = canvas.getContext('2d')!;
@@ -124,20 +124,24 @@ export function showCards(recap: Recap, pick: string | null, onPick: (plotId: st
         button.setAttribute('aria-pressed', String(plot.plotId === pick));
         place(button, 'pick', i);
         button.addEventListener('click', () => {
-          if(pick === plot.plotId){
+          if (pick === plot.plotId) {
             pick = null;
             onPick(null);
+            redrawcard(i);
             return;
           }
-
           pick = plot.plotId;
           onPick(plot.plotId);
-          finish();
-          ($('picks').children[i] as HTMLElement).focus({ preventScroll: true });
+          redrawcard(i);
         });
         return button;
       }),
     );
+  }
+
+  function redrawcard(i: number) {
+    finish();
+    ($('picks').children[i] as HTMLElement).focus({ preventScroll: true });
   }
 
   async function flip() {
